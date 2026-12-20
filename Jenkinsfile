@@ -14,13 +14,6 @@ pipeline {
             }
         }
 
-        stage('Deploy') {
-    steps {
-        bat 'docker rm -f wealth-auto-deploy 2>NUL || exit /b 0'
-        bat 'docker run -d --name wealth-auto-deploy -p 5001:5000 wealth-management-app:jenkins-1'
-    }
-}
-
         stage('Docker Check') {
             steps {
                 bat 'docker version'
@@ -30,6 +23,13 @@ pipeline {
         stage('Docker Build') {
             steps {
                 bat 'docker build -t wealth-management-app:jenkins-1 -f docker\\Dockerfile .'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                bat 'docker rm -f wealth-auto-deploy 2>NUL || exit /b 0'
+                bat 'docker run -d --name wealth-auto-deploy -p 5001:5000 wealth-management-app:jenkins-1'
             }
         }
     }
