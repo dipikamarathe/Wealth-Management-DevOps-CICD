@@ -33,6 +33,11 @@ pipeline {
                 bat 'docker run -d --name wealth-auto-deploy -p 5001:5000 wealth-management-app:jenkins-1'
             }
         }
+	        stage('Failure Test') {
+            steps {
+                bat 'exit /b 1'
+            }
+        }
     }
 
     post {
