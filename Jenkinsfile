@@ -1,3 +1,4 @@
+```groovy
 pipeline {
     agent any
 
@@ -23,11 +24,8 @@ pipeline {
     stages {
         stage('Build') {
             steps {
-                echo "Building Wealth Management Application"
+                echo "Building ${env.APP_NAME}"
                 echo "Build Number: ${env.BUILD_NUMBER}"
-                echo "Job Name: ${env.JOB_NAME}"
-                echo "Application Name: ${env.APP_NAME}"
-                echo "Container Name: ${env.DOCKER_CONTAINER}"
                 echo "Selected Environment: ${params.ENVIRONMENT}"
                 echo "Application Version: ${params.APP_VERSION}"
             }
@@ -64,13 +62,41 @@ pipeline {
             }
         }
 
-        stage('Deploy') {
+        stage('Deploy DEV') {
+            when {
+                expression {
+                    params.ENVIRONMENT == 'DEV'
+                }
+            }
             steps {
-                echo "Deploying to ${params.ENVIRONMENT}"
-
+                echo 'DEV environment selected'
                 bat "docker rm -f ${env.DOCKER_CONTAINER} 2>NUL || exit /b 0"
-
                 bat "docker run -d --name ${env.DOCKER_CONTAINER} -p 5001:5000 wealth-management-app:${params.APP_VERSION}"
+            }
+        }
+
+        stage('Deploy QA') {
+            when {
+                expression {
+                    params.ENVIRONMENT == 'QA'
+                }
+            }
+            steps {
+                echo 'QA environment selected'
+                bat "docker rm -f ${env.DOCKER_CONTAINER} 2>NUL || exit /b 0"
+                bat "docker run -d --name ${env.DOCKER_CONTAINER} -p 5001:5000 wealth-management-app:${params.APP_VERSION}"
+            }
+        }
+
+        stage('Deploy PRODUCTION') {
+            when {
+                expression {
+                    params.ENVIRONMENT == 'PRODUCTION'
+                }
+            }
+            steps {
+                echo 'PRODUCTION environment selected'
+                echo 'Production deployment is not configured in this local practice.'
             }
         }
     }
@@ -89,3 +115,4 @@ pipeline {
         }
     }
 }
+```
