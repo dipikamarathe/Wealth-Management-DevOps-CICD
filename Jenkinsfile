@@ -24,14 +24,25 @@ pipeline {
         stage('Build') {
             steps {
                 echo "Building Wealth Management Application"
-
                 echo "Build Number: ${env.BUILD_NUMBER}"
                 echo "Job Name: ${env.JOB_NAME}"
                 echo "Application Name: ${env.APP_NAME}"
                 echo "Container Name: ${env.DOCKER_CONTAINER}"
-
                 echo "Selected Environment: ${params.ENVIRONMENT}"
                 echo "Application Version: ${params.APP_VERSION}"
+            }
+        }
+
+        stage('Credentials Test') {
+            steps {
+                withCredentials([
+                    string(
+                        credentialsId: 'wm-api-token',
+                        variable: 'WM_API_TOKEN'
+                    )
+                ]) {
+                    bat 'if defined WM_API_TOKEN (echo Credential is available) else (echo Credential is missing & exit /b 1)'
+                }
             }
         }
 
