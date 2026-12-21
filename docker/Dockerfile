@@ -24,6 +24,9 @@ COPY --from=builder /install/packages /usr/local
 
 COPY app/ .
 
+HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"
+
 EXPOSE 5000
 
 CMD ["python", "main.py"]
