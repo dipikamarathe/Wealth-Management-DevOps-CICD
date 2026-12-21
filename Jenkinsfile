@@ -34,4 +34,18 @@ pipeline {
             }
         }
     }
+
+    post {
+        always {
+            echo 'Jenkins Pipeline Execution Completed'
+        }
+
+        success {
+            echo 'SUCCESS: Wealth Management Application Pipeline Completed Successfully'
+        }
+
+        failure {
+            echo 'FAILURE: Wealth Management Application Pipeline Failed'
+        }
+    }
 }
