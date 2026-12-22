@@ -72,6 +72,18 @@ pipeline {
             }
         }
 
+        stage('CatchError Demo') {
+            steps {
+                catchError(
+                    buildResult: 'SUCCESS',
+                    stageResult: 'FAILURE'
+                ) {
+                    bat 'exit /b 1'
+                }
+
+                echo 'Pipeline continued after catchError.'
+            }
+        }
         stage('Docker Build') {
             steps {
                 bat "docker build -t wealth-management-app:${params.APP_VERSION} -f docker\\Dockerfile ."
