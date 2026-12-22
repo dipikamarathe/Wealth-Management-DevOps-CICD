@@ -1,5 +1,9 @@
 pipeline {
     agent any
+     
+        options {
+        timeout(time: 10, unit: 'MINUTES')
+    }
 
     environment {
         APP_NAME = 'Wealth-Management-Platform'
@@ -52,6 +56,19 @@ pipeline {
         stage('Docker Check') {
             steps {
                 bat 'docker version'
+            }
+        }
+        
+        stage('Error Handling Demo') {
+            steps {
+                script {
+                    try {
+                        bat 'exit /b 1'
+                    } catch (err) {
+                        echo 'Command failed, but error was caught successfully.'
+                        echo 'Pipeline continued after handling the error.'
+                    }
+                }
             }
         }
 
