@@ -75,8 +75,8 @@ pipeline {
         stage('CatchError Demo') {
             steps {
                 catchError(
-                    buildResult: 'UNSTABLE',
-                    stageResult: 'UNSTABLE'
+                    buildResult: 'SUCCESS',
+                    stageResult: 'FAILURE'
                 ) {
                     bat 'exit /b 1'
                 }
