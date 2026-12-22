@@ -1,7 +1,8 @@
+
 pipeline {
     agent any
-     
-        options {
+
+    options {
         timeout(time: 10, unit: 'MINUTES')
     }
 
@@ -49,7 +50,10 @@ pipeline {
 
         stage('Test') {
             steps {
-                bat 'py -m pytest tests\\test_app.py -v'
+                bat '''
+                    if not exist reports mkdir reports
+                    py -m pytest tests\\test_app.py -v --junitxml=reports\\pytest-results.xml
+                '''
             }
         }
 
@@ -58,7 +62,7 @@ pipeline {
                 bat 'docker version'
             }
         }
-        
+
         stage('Error Handling Demo') {
             steps {
                 script {
@@ -84,6 +88,7 @@ pipeline {
                 echo 'Pipeline continued after catchError.'
             }
         }
+
         stage('Docker Build') {
             steps {
                 bat "docker build -t wealth-management-app:${params.APP_VERSION} -f docker\\Dockerfile ."
@@ -147,6 +152,7 @@ pipeline {
     post {
         always {
             echo 'Jenkins Pipeline Execution Completed'
+            junit testResults: 'reports/pytest-results.xml', allowEmptyResults: true
         }
 
         success {
@@ -156,10 +162,12 @@ pipeline {
         failure {
             echo 'FAILURE: Wealth Management Application Pipeline Failed'
         }
-       aborted {
+
+        aborted {
             echo 'ABORTED: Jenkins Pipeline was cancelled.'
         }
-               unstable {
+
+        unstable {
             echo 'UNSTABLE: Jenkins Pipeline completed with warnings.'
         }
     }
