@@ -156,5 +156,8 @@ pipeline {
         failure {
             echo 'FAILURE: Wealth Management Application Pipeline Failed'
         }
+       aborted {
+            echo 'ABORTED: Jenkins Pipeline was cancelled.'
+        }
     }
 }
