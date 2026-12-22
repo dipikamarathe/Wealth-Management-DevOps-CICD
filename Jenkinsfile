@@ -159,5 +159,8 @@ pipeline {
        aborted {
             echo 'ABORTED: Jenkins Pipeline was cancelled.'
         }
+               unstable {
+            echo 'UNSTABLE: Jenkins Pipeline completed with warnings.'
+        }
     }
 }
