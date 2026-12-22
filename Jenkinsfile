@@ -87,6 +87,21 @@ pipeline {
             }
         }
 
+        stage('Production Approval') {
+            when {
+                expression {
+                    params.ENVIRONMENT == 'PRODUCTION'
+                }
+            }
+            steps {
+                input(
+                    message: 'Do you approve the Production deployment?',
+                    ok: 'Approve Deployment'
+                )
+                echo 'Production deployment approved by user'
+            }
+        }
+
         stage('Deploy PRODUCTION') {
             when {
                 expression {
