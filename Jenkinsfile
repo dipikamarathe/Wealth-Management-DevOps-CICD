@@ -151,9 +151,16 @@ pipeline {
 
     post {
         always {
-            echo 'Jenkins Pipeline Execution Completed'
-            junit testResults: 'reports/pytest-results.xml', allowEmptyResults: true
-        }
+    echo 'Jenkins Pipeline Execution Completed'
+
+    junit testResults: 'reports/pytest-results.xml', allowEmptyResults: true
+
+    archiveArtifacts(
+        artifacts: 'reports/pytest-results.xml',
+        allowEmptyArchive: true,
+        fingerprint: true
+    )
+}
 
         success {
             echo 'SUCCESS: Wealth Management Application Pipeline Completed Successfully'
