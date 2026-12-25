@@ -149,14 +149,6 @@ pipeline {
                 echo 'Production deployment is not configured in this local practice.'
             }
         }
-
-        // Temporary stage for Day 34 FAILURE email testing
-        stage('Failure Email Test') {
-            steps {
-                echo 'Testing Jenkins FAILURE email notification'
-                bat 'exit /b 1'
-            }
-        }
     }
 
     post {
