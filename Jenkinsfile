@@ -4,8 +4,15 @@ pipeline {
     agent any
 
     options {
-        timeout(time: 10, unit: 'MINUTES')
-    }
+    timeout(time: 10, unit: 'MINUTES')
+
+    buildDiscarder(
+        logRotator(
+            numToKeepStr: '10',
+            artifactNumToKeepStr: '5'
+        )
+    )
+}
 
     environment {
         APP_NAME = 'Wealth-Management-Platform'
