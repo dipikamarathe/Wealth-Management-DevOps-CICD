@@ -1,18 +1,19 @@
+
 @Library('wealth-management-lib') _
 
 pipeline {
     agent any
 
-options {
-    timeout(time: 10, unit: 'MINUTES')
+    options {
+        timeout(time: 10, unit: 'MINUTES')
 
-    buildDiscarder(
-        logRotator(
-            numToKeepStr: '10',
-            artifactNumToKeepStr: '5'
+        buildDiscarder(
+            logRotator(
+                numToKeepStr: '10',
+                artifactNumToKeepStr: '5'
+            )
         )
-    )
-}
+    }
 
     environment {
         APP_NAME = 'Wealth-Management-Platform'
@@ -40,35 +41,40 @@ options {
                 echo "Build Number: ${env.BUILD_NUMBER}"
                 echo "Selected Environment: ${params.ENVIRONMENT}"
                 echo "Application Version: ${params.APP_VERSION}"
+
                 welcomeMessage('Wealth Management Platform')
             }
         }
 
-        stage('Credentials Test') {
-            steps {
-                withCredentials([
-                    string(
-                        credentialsId: 'wm-api-token',
-                        variable: 'WM_API_TOKEN'
-                    )
-                ]) {
-                    bat 'if defined WM_API_TOKEN (echo Credential is available) else (echo Credential is missing & exit /b 1)'
+        stage('Parallel Checks') {
+            parallel {
+                stage('Credentials Test') {
+                    steps {
+                        withCredentials([
+                            string(
+                                credentialsId: 'wm-api-token',
+                                variable: 'WM_API_TOKEN'
+                            )
+                        ]) {
+                            bat 'if defined WM_API_TOKEN (echo Credential is available) else (echo Credential is missing & exit /b 1)'
+                        }
+                    }
                 }
-            }
-        }
 
-        stage('Test') {
-            steps {
-                bat '''
-                    if not exist reports mkdir reports
-                    py -m pytest tests\\test_app.py -v --junitxml=reports\\pytest-results.xml
-                '''
-            }
-        }
+                stage('Test') {
+                    steps {
+                        bat '''
+                            if not exist reports mkdir reports
+                            py -m pytest tests\\test_app.py -v --junitxml=reports\\pytest-results.xml
+                        '''
+                    }
+                }
 
-        stage('Docker Check') {
-            steps {
-                bat 'docker version'
+                stage('Docker Check') {
+                    steps {
+                        bat 'docker version'
+                    }
+                }
             }
         }
 
@@ -112,7 +118,9 @@ options {
             }
             steps {
                 echo 'DEV environment selected'
+
                 bat "docker rm -f ${env.DOCKER_CONTAINER} 2>NUL || exit /b 0"
+
                 bat "docker run -d --name ${env.DOCKER_CONTAINER} -p 5001:5000 wealth-management-app:${params.APP_VERSION}"
             }
         }
@@ -125,7 +133,9 @@ options {
             }
             steps {
                 echo 'QA environment selected'
+
                 bat "docker rm -f ${env.DOCKER_CONTAINER} 2>NUL || exit /b 0"
+
                 bat "docker run -d --name ${env.DOCKER_CONTAINER} -p 5001:5000 wealth-management-app:${params.APP_VERSION}"
             }
         }
@@ -141,6 +151,7 @@ options {
                     message: 'Do you approve the Production deployment?',
                     ok: 'Approve Deployment'
                 )
+
                 echo 'Production deployment approved by user'
             }
         }
@@ -169,6 +180,7 @@ options {
                 allowEmptyArchive: true,
                 fingerprint: true
             )
+
             deleteDir()
         }
 
