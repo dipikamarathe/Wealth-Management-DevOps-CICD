@@ -1,3 +1,4 @@
+
 @Library('wealth-management-lib') _
 
 pipeline {
@@ -152,25 +153,25 @@ pipeline {
     }
 
     post {
-    always {
-        echo 'Jenkins Pipeline Execution Completed'
+        always {
+            echo 'Jenkins Pipeline Execution Completed'
 
-        junit testResults: 'reports/pytest-results.xml', allowEmptyResults: true
+            junit testResults: 'reports/pytest-results.xml', allowEmptyResults: true
 
-        archiveArtifacts(
-            artifacts: 'reports/pytest-results.xml',
-            allowEmptyArchive: true,
-            fingerprint: true
-        )
-    }
+            archiveArtifacts(
+                artifacts: 'reports/pytest-results.xml',
+                allowEmptyArchive: true,
+                fingerprint: true
+            )
+        }
 
-    success {
-        echo 'SUCCESS: Wealth Management Application Pipeline Completed Successfully'
+        success {
+            echo 'SUCCESS: Wealth Management Application Pipeline Completed Successfully'
 
-        emailext(
-            to: 'dipika2000marathe@gmail.com',
-            subject: "SUCCESS: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
-            body: """
+            emailext(
+                to: 'dipika2000marathe@gmail.com',
+                subject: "SUCCESS: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
+                body: """
 Hello,
 
 Your Jenkins Pipeline completed successfully.
@@ -185,16 +186,16 @@ ${env.BUILD_URL}
 Regards,
 Jenkins
 """
-        )
-    }
+            )
+        }
 
-    failure {
-        echo 'FAILURE: Jenkins Pipeline Failed'
+        failure {
+            echo 'FAILURE: Jenkins Pipeline Failed'
 
-        emailext(
-            to: 'dipika2000marathe@gmail.com',
-            subject: "FAILURE: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
-            body: """
+            emailext(
+                to: 'dipika2000marathe@gmail.com',
+                subject: "FAILURE: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
+                body: """
 Hello,
 
 Your Jenkins Pipeline has failed.
@@ -209,20 +210,20 @@ ${env.BUILD_URL}
 Regards,
 Jenkins
 """
-        )
-    }
+            )
+        }
 
-    aborted {
-        echo 'ABORTED: Jenkins Pipeline was cancelled.'
-    }
+        aborted {
+            echo 'ABORTED: Jenkins Pipeline was cancelled.'
+        }
 
-    unstable {
-        echo 'UNSTABLE: Jenkins Pipeline completed with warnings.'
+        unstable {
+            echo 'UNSTABLE: Jenkins Pipeline completed with warnings.'
 
-        emailext(
-            to: 'dipika2000marathe@gmail.com',
-            subject: "UNSTABLE: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
-            body: """
+            emailext(
+                to: 'dipika2000marathe@gmail.com',
+                subject: "UNSTABLE: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
+                body: """
 Hello,
 
 Your Jenkins Pipeline completed with warnings.
@@ -237,6 +238,7 @@ ${env.BUILD_URL}
 Regards,
 Jenkins
 """
-        )
+            )
+        }
     }
 }
