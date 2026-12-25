@@ -1,3 +1,4 @@
+@Library('wealth-management-lib') _
 
 pipeline {
     agent any
@@ -32,6 +33,7 @@ pipeline {
                 echo "Build Number: ${env.BUILD_NUMBER}"
                 echo "Selected Environment: ${params.ENVIRONMENT}"
                 echo "Application Version: ${params.APP_VERSION}"
+                welcomeMessage('Wealth Management Platform')
             }
         }
 
