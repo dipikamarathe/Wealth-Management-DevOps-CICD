@@ -3,7 +3,7 @@
 pipeline {
     agent any
 
-    options {
+options {
     timeout(time: 10, unit: 'MINUTES')
 
     buildDiscarder(
@@ -169,6 +169,7 @@ pipeline {
                 allowEmptyArchive: true,
                 fingerprint: true
             )
+            deleteDir()
         }
 
         success {
