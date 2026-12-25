@@ -149,6 +149,22 @@ pipeline {
                 echo 'Production deployment is not configured in this local practice.'
             }
         }
+
+        // Temporary stage for Day 35 UNSTABLE email testing
+        stage('Unstable Email Test') {
+            steps {
+                echo 'Testing Jenkins UNSTABLE email notification'
+
+                catchError(
+                    buildResult: 'UNSTABLE',
+                    stageResult: 'FAILURE'
+                ) {
+                    bat 'exit /b 1'
+                }
+
+                echo 'Pipeline continued after marking build UNSTABLE'
+            }
+        }
     }
 
     post {
