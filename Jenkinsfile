@@ -138,9 +138,20 @@ pipeline {
                     "C:\\AWS-DevOps-Project\\Tools\\Trivy\\trivy.exe" image --scanners vuln --list-all-pkgs --format json --output reports\\trivy-packages.json wealth-management-app:${params.APP_VERSION}
                 """
 
-                echo 'Trivy vulnerability scan completed.'
-                echo 'JSON vulnerability report generated.'
-                echo 'JSON package inventory report generated.'
+                echo 'Trivy vulnerability report generated.'
+                echo 'Trivy package inventory report generated.'
+            }
+        }
+
+        stage('Trivy Security Quality Gate') {
+            steps {
+                echo 'Checking Docker image for CRITICAL vulnerabilities...'
+
+                bat """
+                    "C:\\AWS-DevOps-Project\\Tools\\Trivy\\trivy.exe" image --scanners vuln --severity CRITICAL --exit-code 1 --format table wealth-management-app:${params.APP_VERSION}
+                """
+
+                echo 'Security Quality Gate PASSED. No CRITICAL vulnerabilities found.'
             }
         }
 
