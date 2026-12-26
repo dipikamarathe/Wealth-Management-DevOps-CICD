@@ -105,22 +105,35 @@ pipeline {
         }
 
         stage('Trivy Availability Check') {
-    steps {
-        bat '''
-            if exist "C:\\AWS-DevOps-Project\\Tools\\Trivy\\trivy.exe" (
-                echo Trivy executable found
-                "C:\\AWS-DevOps-Project\\Tools\\Trivy\\trivy.exe" --version
-            ) else (
-                echo ERROR: Trivy executable not found
-                exit /b 1
-            )
-        '''
-    }
-}
+            steps {
+                bat '''
+                    if exist "C:\\AWS-DevOps-Project\\Tools\\Trivy\\trivy.exe" (
+                        echo Trivy executable found
+                        "C:\\AWS-DevOps-Project\\Tools\\Trivy\\trivy.exe" --version
+                    ) else (
+                        echo ERROR: Trivy executable not found
+                        exit /b 1
+                    )
+                '''
+            }
+        }
 
         stage('Docker Build') {
             steps {
                 bat "docker build -t wealth-management-app:${params.APP_VERSION} -f docker\\Dockerfile ."
+            }
+        }
+
+        stage('Trivy Vulnerability Scan') {
+            steps {
+                bat """
+                    if not exist reports mkdir reports
+
+                    "C:\\AWS-DevOps-Project\\Tools\\Trivy\\trivy.exe" image --scanners vuln --severity HIGH,CRITICAL --format json --output reports\\trivy-image-report.json wealth-management-app:${params.APP_VERSION}
+                """
+
+                echo 'Trivy vulnerability scan completed.'
+                echo 'JSON vulnerability report generated.'
             }
         }
 
@@ -190,7 +203,7 @@ pipeline {
             junit testResults: 'reports/pytest-results.xml', allowEmptyResults: true
 
             archiveArtifacts(
-                artifacts: 'reports/pytest-results.xml',
+                artifacts: 'reports/*.xml,reports/*.json',
                 allowEmptyArchive: true,
                 fingerprint: true
             )
