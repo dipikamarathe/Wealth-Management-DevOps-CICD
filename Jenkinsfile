@@ -129,11 +129,18 @@ pipeline {
                 bat """
                     if not exist reports mkdir reports
 
+                    echo Generating Trivy vulnerability report...
+
                     "C:\\AWS-DevOps-Project\\Tools\\Trivy\\trivy.exe" image --scanners vuln --severity HIGH,CRITICAL --format json --output reports\\trivy-image-report.json wealth-management-app:${params.APP_VERSION}
+
+                    echo Generating Trivy package inventory report...
+
+                    "C:\\AWS-DevOps-Project\\Tools\\Trivy\\trivy.exe" image --scanners vuln --list-all-pkgs --format json --output reports\\trivy-packages.json wealth-management-app:${params.APP_VERSION}
                 """
 
                 echo 'Trivy vulnerability scan completed.'
                 echo 'JSON vulnerability report generated.'
+                echo 'JSON package inventory report generated.'
             }
         }
 
