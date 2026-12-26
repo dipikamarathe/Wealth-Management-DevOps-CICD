@@ -104,6 +104,20 @@ pipeline {
             }
         }
 
+        stage('Trivy Availability Check') {
+            steps {
+                bat '''
+                    if exist Tools\\Trivy\\trivy.exe (
+                        echo Trivy executable found
+                        Tools\\Trivy\\trivy.exe --version
+                    ) else (
+                        echo ERROR: Trivy executable not found in workspace
+                        exit /b 1
+                    )
+                '''
+            }
+        }
+
         stage('Docker Build') {
             steps {
                 bat "docker build -t wealth-management-app:${params.APP_VERSION} -f docker\\Dockerfile ."
